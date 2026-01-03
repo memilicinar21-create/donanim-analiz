@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Donanım Analiz</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .card {
+            background: #020617;
+            padding: 30px;
+            border-radius: 12px;
+            width: 360px;
+            box-shadow: 0 0 30px rgba(0,0,0,.6);
+        }
+
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 6px;
+            border: none;
+        }
+
+        button {
+            background: #22c55e;
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .result {
+            margin-top: 20px;
+            font-size: 18px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>🧠 Bu ilan alınır mı?</h2>
+
+    <input id="title" placeholder="İlan başlığı (örn: RTX 3070 kutulu)">
+    <input id="price" type="number" placeholder="Fiyat (₺)">
+
+    <button onclick="analyze()">Analiz Et</button>
+
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+async function analyze() {
+    const title = document.getElementById("title").value;
+    const price = document.getElementById("price").value;
+
+    if (!title || !price) {
+        alert("Lütfen tüm alanları doldur");
+        return;
+    }
+
+    const res = await fetch(
+        `/score?title=${encodeURIComponent(title)}&price=${price}`
+    );
+
+    const data = await res.json();
+
+    if (data.score === 0) {
+        document.getElementById("result").innerText = "❌ GPU bulunamadı";
+        return;
+    }
+
+    document.getElementById("result").innerHTML =
+        `🔥 Skor: <b>${data.score} / 100</b><br>${data.comment}`;
+}
+</script>
+
+</body>
+</html>
